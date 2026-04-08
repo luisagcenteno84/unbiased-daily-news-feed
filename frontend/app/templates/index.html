@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Unbiased Daily News Feed</title>
+  <style>
+    :root {
+      --paper: #f8f4ec;
+      --ink: #1d1c1a;
+      --muted: #5d5a55;
+      --accent: #8a3b12;
+      --line: #c8b9a2;
+      --card: #fffdfa;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top right, #efe2cc 0, transparent 28%),
+        linear-gradient(180deg, #fbf8f2 0%, var(--paper) 100%);
+      line-height: 1.45;
+    }
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 1rem; }
+    header {
+      border-bottom: 3px double var(--line);
+      margin-bottom: 1.2rem;
+      padding-bottom: 0.8rem;
+    }
+    h1 {
+      margin: 0;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-size: clamp(1.45rem, 2.8vw, 2.2rem);
+    }
+    .dateline { color: var(--muted); font-size: 0.95rem; }
+    .recap {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-left: 8px solid var(--accent);
+      padding: 1rem;
+      margin-bottom: 1rem;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 1rem;
+    }
+    .category {
+      grid-column: span 12;
+      background: var(--card);
+      border: 1px solid var(--line);
+      padding: 0.9rem;
+    }
+    h2 {
+      margin-top: 0;
+      font-size: 1.3rem;
+      border-bottom: 1px dashed var(--line);
+      padding-bottom: 0.35rem;
+    }
+    .story { margin-bottom: 0.85rem; padding-bottom: 0.8rem; border-bottom: 1px dotted #d8ccb8; }
+    .story:last-child { border-bottom: 0; margin-bottom: 0; }
+    .headline { font-weight: 700; font-size: 1.03rem; margin-bottom: 0.2rem; }
+    .summary { color: var(--muted); margin: 0.2rem 0; }
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      font-size: 0.88rem;
+    }
+    .pill { border: 1px solid var(--line); border-radius: 999px; padding: 0.12rem 0.5rem; background: #fff; }
+    .links a { color: #0d3f6d; text-decoration: none; margin-right: 0.5rem; }
+    footer {
+      margin-top: 1.3rem;
+      border-top: 3px double var(--line);
+      padding-top: 0.8rem;
+      color: var(--muted);
+      font-size: 0.93rem;
+    }
+    @media (min-width: 900px) {
+      .category { grid-column: span 6; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Unbiased Daily News Feed</h1>
+      <div class="dateline">{{ today }} | Last generated: {{ generated_at }}</div>
+    </header>
+
+    <section class="recap" aria-label="Daily Recap">
+      <h2>Daily Recap</h2>
+      <ul>
+        {% for item in daily_recap %}
+        <li>{{ item }}</li>
+        {% endfor %}
+      </ul>
+    </section>
+
+    <main class="grid">
+      {% for category, stories in categories.items() %}
+      <section class="category">
+        <h2>{{ category }}</h2>
+        {% for story in stories %}
+        <article class="story">
+          <div class="headline">{{ story.headline }}</div>
+          <p class="summary">{{ story.summary }}</p>
+          <div class="meta">
+            <span class="pill">Bias score: {{ story.bias_score }}</span>
+            <span class="pill" title="{{ story.why_this_score }}">Why this score?</span>
+            <span class="pill">Keywords: {{ story.keywords | join(', ') }}</span>
+          </div>
+          <div class="links">
+            {% for src in story.sources %}
+            <a href="{{ src.url }}" target="_blank" rel="noopener">{{ src.name }}</a>
+            {% endfor %}
+          </div>
+        </article>
+        {% endfor %}
+      </section>
+      {% endfor %}
+    </main>
+
+    <footer>
+      <strong>Sources Transparency</strong>
+      <ul>
+        {% for src in sources %}
+        <li>{{ src.name }} | {{ src.classification }} | baseline {{ src.bias_baseline }} | <a href="{{ src.feed }}" target="_blank" rel="noopener">feed</a></li>
+        {% endfor %}
+      </ul>
+    </footer>
+  </div>
+</body>
+</html>

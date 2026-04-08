@@ -1,0 +1,6 @@
+fastapi==0.115.2
+uvicorn==0.30.6
+httpx==0.27.2
+feedparser==6.0.11
+google-cloud-firestore==2.18.0
+python-dotenv==1.0.1

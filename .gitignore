@@ -1,0 +1,12 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Tooling
+.env
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
